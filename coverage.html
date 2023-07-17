@@ -80,10 +80,12 @@ import (
         "github.com/agiledragon/gomonkey/v2/creflect"
 )
 
+// NewPatches returns a new Patches. Be sure to call `defer Patches.Reset()` on every `Patches`.
 func NewPatches() *gomonkey.Patches <span class="cov0" title="0">{
         return gomonkey.NewPatches()
 }</span>
 
+// Func applies a function patch.
 func Func[Fn any](patches *gomonkey.Patches, target Fn, replacement Fn) *gomonkey.Patches <span class="cov8" title="1">{
         if patches == nil </span><span class="cov8" title="1">{
                 patches = gomonkey.NewPatches()
@@ -92,6 +94,7 @@ func Func[Fn any](patches *gomonkey.Patches, target Fn, replacement Fn) *gomonke
         <span class="cov8" title="1">return patches.ApplyFunc(target, replacement)</span>
 }
 
+// Var applies a variable patch.
 func Var[Var any](patches *gomonkey.Patches, target *Var, replacement Var) *gomonkey.Patches <span class="cov8" title="1">{
         if patches == nil </span><span class="cov8" title="1">{
                 patches = gomonkey.NewPatches()
@@ -139,6 +142,7 @@ func funcToMethod(receiverType reflect.Type, doubleFunc any) reflect.Value <span
         })
 }
 
+// Method applies a method patch.
 func Method[Receiver any, Fn any](patches *gomonkey.Patches, receiver Receiver, method Fn, replacement Fn) *gomonkey.Patches <span class="cov8" title="1">{
         if patches == nil </span><span class="cov8" title="1">{
                 patches = gomonkey.NewPatches()
