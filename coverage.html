@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/awterman/monkey/monkey.go (86.8%)</option>
+				<option value="file0">github.com/awterman/monkey/monkey.go (89.4%)</option>
 				
 				</select>
 			</div>
@@ -81,91 +81,91 @@ import (
 )
 
 // NewPatches returns a new Patches. Be sure to call `defer Patches.Reset()` on every `Patches`.
-func NewPatches() *gomonkey.Patches <span class="cov0" title="0">{
-        return gomonkey.NewPatches()
-}</span>
+func NewPatches() *gomonkey.Patches {
+        <span class="cov0" title="0">return gomonkey.NewPatches()
+</span>}
 
 // Func applies a function patch.
-func Func[Fn any](patches *gomonkey.Patches, target Fn, replacement Fn) *gomonkey.Patches <span class="cov8" title="1">{
-        if patches == nil </span><span class="cov8" title="1">{
-                patches = gomonkey.NewPatches()
-        }</span>
+func Func[Fn any](patches *gomonkey.Patches, target Fn, replacement Fn) *gomonkey.Patches {
+        <span class="cov8" title="1">if patches == nil </span>{
+                <span class="cov8" title="1">patches = gomonkey.NewPatches()
+</span>        }
 
         <span class="cov8" title="1">return patches.ApplyFunc(target, replacement)</span>
 }
 
 // Var applies a variable patch.
-func Var[Var any](patches *gomonkey.Patches, target *Var, replacement Var) *gomonkey.Patches <span class="cov8" title="1">{
-        if patches == nil </span><span class="cov8" title="1">{
-                patches = gomonkey.NewPatches()
-        }</span>
+func Var[Var any](patches *gomonkey.Patches, target *Var, replacement Var) *gomonkey.Patches {
+        <span class="cov8" title="1">if patches == nil </span>{
+                <span class="cov8" title="1">patches = gomonkey.NewPatches()
+</span>        }
 
         <span class="cov8" title="1">return patches.ApplyGlobalVar(target, replacement)</span>
 }
 
-func getMethodName(m any) string <span class="cov8" title="1">{
-        fullName := runtime.FuncForPC(reflect.ValueOf(m).Pointer()).Name()
+func getMethodName(m any) string {
+        <span class="cov8" title="1">fullName := runtime.FuncForPC(reflect.ValueOf(m).Pointer()).Name()
         return strings.Split(fullName[strings.LastIndex(fullName, ".")+1:], "-")[0]
-}</span>
+</span>}
 
-func funcToMethod(receiverType reflect.Type, doubleFunc any) reflect.Value <span class="cov8" title="1">{
-        rf := reflect.TypeOf(doubleFunc)
-        if rf.Kind() != reflect.Func </span><span class="cov0" title="0">{
-                panic("doubleFunc is not a func")</span>
+func funcToMethod(receiverType reflect.Type, doubleFunc any) reflect.Value {
+        <span class="cov8" title="1">rf := reflect.TypeOf(doubleFunc)
+        if rf.Kind() != reflect.Func </span>{
+                <span class="cov0" title="0">panic("doubleFunc is not a func")</span>
         }
 
         <span class="cov8" title="1">vf := reflect.ValueOf(doubleFunc)
-
-        inParams := make([]reflect.Type, 0, rf.NumIn()+1)
+</span>
+        <span class="cov8" title="1">inParams := make([]reflect.Type, 0, rf.NumIn()+1)
         inParams = append(inParams, receiverType)
-        for i := 0; i &lt; rf.NumIn(); i++ </span><span class="cov8" title="1">{
-                inParams = append(inParams, rf.In(i))
-        }</span>
+        for i := 0; i &lt; rf.NumIn(); i++ </span>{
+                <span class="cov8" title="1">inParams = append(inParams, rf.In(i))
+</span>        }
 
         <span class="cov8" title="1">outParams := make([]reflect.Type, 0, rf.NumOut())
-        for i := 0; i &lt; rf.NumOut(); i++ </span><span class="cov8" title="1">{
-                outParams = append(outParams, rf.Out(i))
-        }</span>
+        for i := 0; i &lt; rf.NumOut(); i++ </span>{
+                <span class="cov8" title="1">outParams = append(outParams, rf.Out(i))
+</span>        }
 
         <span class="cov8" title="1">funcType := reflect.FuncOf(
                 inParams,
                 outParams,
                 rf.IsVariadic(),
         )
-
-        return reflect.MakeFunc(funcType, func(in []reflect.Value) []reflect.Value </span><span class="cov8" title="1">{
-                if funcType.IsVariadic() </span><span class="cov0" title="0">{
-                        return vf.CallSlice(in[1:])
-                }</span> else<span class="cov8" title="1"> {
-                        return vf.Call(in[1:])
-                }</span>
+</span>
+        <span class="cov8" title="1">return reflect.MakeFunc(funcType, func(in []reflect.Value) []reflect.Value </span>{
+                <span class="cov8" title="1">if funcType.IsVariadic() </span>{
+                        <span class="cov0" title="0">return vf.CallSlice(in[1:])
+</span>                } else {
+                        <span class="cov8" title="1">return vf.Call(in[1:])
+</span>                }
         })
 }
 
 // Method applies a method patch.
-func Method[Receiver any, Fn any](patches *gomonkey.Patches, receiver Receiver, method Fn, replacement Fn) *gomonkey.Patches <span class="cov8" title="1">{
-        if patches == nil </span><span class="cov8" title="1">{
-                patches = gomonkey.NewPatches()
-        }</span>
+func Method[Receiver any, Fn any](patches *gomonkey.Patches, receiver Receiver, method Fn, replacement Fn) *gomonkey.Patches {
+        <span class="cov8" title="1">if patches == nil </span>{
+                <span class="cov8" title="1">patches = gomonkey.NewPatches()
+</span>        }
 
         <span class="cov8" title="1">name := getMethodName(method)
-        if name == "" </span><span class="cov0" title="0">{
-                panic("method is not a method")</span>
+        if name == "" </span>{
+                <span class="cov0" title="0">panic("method is not a method")</span>
         }
 
-        <span class="cov8" title="1">if name[0] &gt;= 'A' &amp;&amp; name[0] &lt;= 'Z' </span><span class="cov8" title="1">{
-                return patches.ApplyMethodFunc(receiver, name, replacement)
-        }</span>
+        <span class="cov8" title="1">if name[0] &gt;= 'A' &amp;&amp; name[0] &lt;= 'Z' </span>{
+                <span class="cov8" title="1">return patches.ApplyMethodFunc(receiver, name, replacement)
+</span>        }
 
         <span class="cov8" title="1">m, ok := creflect.MethodByName(reflect.TypeOf(receiver), name)
-        if !ok </span><span class="cov0" title="0">{
-                panic("retrieve method by name failed")</span>
+        if !ok </span>{
+                <span class="cov0" title="0">panic("retrieve method by name failed")</span>
         }
 
         <span class="cov8" title="1">r := reflect.TypeOf(receiver)
         doubleFunc := funcToMethod(r, replacement)
-
-        return patches.ApplyCoreOnlyForPrivateMethod(m, doubleFunc)</span>
+</span>
+        <span class="cov8" title="1">return patches.ApplyCoreOnlyForPrivateMethod(m, doubleFunc)</span>
 }
 </pre>
 		
